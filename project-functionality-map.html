@@ -1,0 +1,138 @@
+<div id="arth-project-map" aria-label="ARTH project-management platform explainer">
+  <style>
+    #arth-project-map { color: var(--foreground); display: grid; gap: calc(var(--font-size-base) * 1.25); font-family: inherit; }
+    #arth-project-map .intro { display: grid; gap: calc(var(--font-size-base) * .5); }
+    #arth-project-map .intro p { color: var(--muted-foreground); }
+    #arth-project-map .diagram { display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; gap: 0; align-items: center; }
+    #arth-project-map .node { min-width: 0; display: grid; gap: calc(var(--font-size-base) * .35); }
+    #arth-project-map .node-title { font-weight: 500; text-align: center; }
+    #arth-project-map .node-caption { color: var(--muted-foreground); text-align: center; }
+    #arth-project-map .machine { width: 100%; height: auto; display: block; }
+    #arth-project-map .flow-link { width: 100%; height: 20px; color: color-mix(in srgb, var(--foreground) 70%, var(--background)); }
+    #arth-project-map .stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--font-size-base) * .75); }
+    #arth-project-map .stage { display: grid; gap: calc(var(--font-size-base) * .35); }
+    #arth-project-map .stage strong { font-weight: 500; }
+    #arth-project-map .stage p { color: var(--muted-foreground); }
+    #arth-project-map .policy { display: grid; grid-template-columns: 1fr 1.3fr; gap: calc(var(--font-size-base) * 1.25); align-items: start; }
+    #arth-project-map .rule-list { display: grid; gap: calc(var(--font-size-base) * .5); }
+    #arth-project-map .rule { display: grid; grid-template-columns: 18px 1fr; gap: calc(var(--font-size-base) * .5); align-items: start; }
+    #arth-project-map .rule i { width: 10px; height: 10px; margin-top: .32em; border-radius: 50%; background: var(--blue); }
+    #arth-project-map .rule:nth-child(2) i { background: var(--purple); }
+    #arth-project-map .rule:nth-child(3) i { background: var(--orange); }
+    #arth-project-map .rule:nth-child(4) i { background: var(--green); }
+    #arth-project-map .rule span { color: var(--muted-foreground); }
+    #arth-project-map .life { display: grid; grid-template-columns: 1.2fr .35fr 1.2fr .35fr 1.2fr .35fr 1.2fr .35fr 1.2fr; gap: calc(var(--font-size-base) * .35); align-items: center; }
+    #arth-project-map .life-step { text-align: center; display: grid; gap: calc(var(--font-size-base) * .25); }
+    #arth-project-map .life-step b { font-weight: 500; }
+    #arth-project-map .life-step small { color: var(--muted-foreground); font-size: inherit; }
+    #arth-project-map .arrow { color: var(--muted-foreground); text-align: center; }
+    #arth-project-map .muted { color: var(--muted-foreground); }
+    @media (max-width: 620px) {
+      #arth-project-map .diagram { grid-template-columns: 1fr; gap: calc(var(--font-size-base) * .65); }
+      #arth-project-map .flow-link { width: 40px; height: 34px; justify-self: center; transform: rotate(90deg); }
+      #arth-project-map .stages { grid-template-columns: 1fr 1fr; }
+      #arth-project-map .policy { grid-template-columns: 1fr; }
+      #arth-project-map .life { grid-template-columns: 1fr; }
+      #arth-project-map .arrow { transform: rotate(90deg); }
+    }
+  </style>
+
+  <div class="intro">
+    <h1>How ARTH works</h1>
+    <p>A shared workspace where project owners organize a team’s work, members manage their own tasks, and the system securely records every important change.</p>
+  </div>
+
+  <section aria-label="System architecture">
+    <div class="diagram">
+      <div class="node">
+        <svg class="machine" viewBox="0 0 250 150" role="img" aria-label="A browser showing the ARTH application">
+          <g transform="matrix(1 .25 -.55 .68 54 18)" stroke="color-mix(in srgb,var(--foreground) 45%,var(--background))" stroke-width=".9" vector-effect="non-scaling-stroke">
+            <path d="M0 100H165l3 5H3Z" fill="color-mix(in srgb,var(--foreground) 6%,var(--background))"/>
+            <rect width="165" height="100" fill="var(--background)"/>
+            <path d="M0 18H165M30 18V100" fill="none" stroke="color-mix(in srgb,var(--foreground) 20%,var(--background))"/>
+            <path d="M8 8H22M38 34H150M38 48H124M38 68H88M98 68H150M38 83H62M72 83H96M106 83H130" fill="none" stroke="var(--foreground)" stroke-width="1.4"/>
+            <path d="M9 32H21M9 45H21M9 58H21" fill="none" stroke="color-mix(in srgb,var(--foreground) 45%,var(--background))"/>
+          </g>
+        </svg>
+        <div class="node-title">1. Browser — React app</div>
+        <div class="node-caption text-small">Screens people use: dashboard, projects, tasks, calendar and activity.</div>
+      </div>
+      <svg class="flow-link" viewBox="0 0 64 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10H57M51 5L57 10 51 15"/></svg>
+      <div class="node">
+        <svg class="machine" viewBox="0 0 250 150" role="img" aria-label="API server checking the request">
+          <g transform="matrix(1 .25 -.55 .68 58 20)" stroke="color-mix(in srgb,var(--foreground) 45%,var(--background))" stroke-width=".9" vector-effect="non-scaling-stroke">
+            <path d="M0 94H150l3 5H3Z" fill="color-mix(in srgb,var(--foreground) 6%,var(--background))"/>
+            <rect width="150" height="94" rx="2" fill="var(--background)"/>
+            <path d="M13 19H137M13 38H137M13 57H137M13 76H95" fill="none" stroke="color-mix(in srgb,var(--foreground) 20%,var(--background))"/>
+            <circle cx="25" cy="19" r="4" fill="var(--blue)" stroke="none"/><circle cx="25" cy="38" r="4" fill="var(--purple)" stroke="none"/>
+            <path d="M38 19H112M38 38H122M18 57H126M18 76H84" fill="none" stroke="var(--foreground)" stroke-width="1.35"/>
+          </g>
+        </svg>
+        <div class="node-title">2. Backend — FastAPI</div>
+        <div class="node-caption text-small">Validates data, checks identity and permissions, applies business rules, then returns an API response.</div>
+      </div>
+      <svg class="flow-link" viewBox="0 0 64 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10H57M51 5L57 10 51 15"/></svg>
+      <div class="node">
+        <svg class="machine" viewBox="0 0 250 150" role="img" aria-label="PostgreSQL database holding project records">
+          <g transform="matrix(1 .25 -.55 .68 62 18)" stroke="color-mix(in srgb,var(--foreground) 45%,var(--background))" stroke-width=".9" vector-effect="non-scaling-stroke">
+            <ellipse cx="72" cy="17" rx="62" ry="15" fill="var(--background)"/>
+            <path d="M10 17V78c0 8 28 15 62 15s62-7 62-15V17" fill="var(--background)"/>
+            <path d="M10 45c0 8 28 15 62 15s62-7 62-15M10 65c0 8 28 15 62 15s62-7 62-15" fill="none" stroke="color-mix(in srgb,var(--foreground) 20%,var(--background))"/>
+            <path d="M38 17H106M34 45H110M42 65H102" fill="none" stroke="var(--foreground)" stroke-width="1.35"/>
+          </g>
+        </svg>
+        <div class="node-title">3. Database — PostgreSQL</div>
+        <div class="node-caption text-small">Safely stores users, projects, membership, tasks, secure sessions and activity history.</div>
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <section aria-label="What someone can do">
+    <h2>What a team does in the app</h2>
+    <div class="stages">
+      <div class="stage"><strong>Join</strong><p>Register or sign in. The app restores your secure session when you return.</p></div>
+      <div class="stage"><strong>Organize</strong><p>Create a project, describe it, and invite existing users as members.</p></div>
+      <div class="stage"><strong>Plan</strong><p>Create tasks, assign teammates, set priority and choose a due date.</p></div>
+      <div class="stage"><strong>Track</strong><p>Move work across the board, review the calendar, filter tasks, and see progress on the dashboard.</p></div>
+    </div>
+  </section>
+
+  <hr>
+
+  <section class="policy" aria-label="Permissions and task flow">
+    <div>
+      <h2>Who is allowed to do what?</h2>
+      <p class="muted">Permissions belong to the relationship with a specific project—not to a permanent global role.</p>
+      <div class="rule-list">
+        <div class="rule"><i aria-hidden="true"></i><div><strong>Project owner</strong><br><span>Can edit or delete the project, manage its members and read its audit log.</span></div></div>
+        <div class="rule"><i aria-hidden="true"></i><div><strong>Project member</strong><br><span>Can view the project and create tasks inside it.</span></div></div>
+        <div class="rule"><i aria-hidden="true"></i><div><strong>Task creator or assignee</strong><br><span>Can edit that specific task.</span></div></div>
+        <div class="rule"><i aria-hidden="true"></i><div><strong>Completed task check</strong><br><span>Needs an assignee, description, priority and due date before it can be completed.</span></div></div>
+      </div>
+    </div>
+    <div>
+      <h2>A task’s life cycle</h2>
+      <div class="life" role="img" aria-label="A task moves from creation through Todo and In Progress to Completed, then appears in history">
+        <div class="life-step"><b>Create</b><small>member adds task</small></div><div class="arrow">→</div>
+        <div class="life-step"><b>Todo</b><small>ready to start</small></div><div class="arrow">→</div>
+        <div class="life-step"><b>In Progress</b><small>being worked on</small></div><div class="arrow">→</div>
+        <div class="life-step"><b>Completed</b><small>only after validation</small></div><div class="arrow">→</div>
+        <div class="life-step"><b>History</b><small>timeline + audit record</small></div>
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <section aria-label="One action explained">
+    <h2>Example: dragging a task to “Completed”</h2>
+    <div class="stages">
+      <div class="stage"><strong>1. You drag</strong><p>The board moves the card immediately, so the interface feels fast.</p></div>
+      <div class="stage"><strong>2. App asks server</strong><p>The browser sends the proposed new status and your sign-in token.</p></div>
+      <div class="stage"><strong>3. Server checks</strong><p>It verifies who you are, whether you may edit that task, and whether completion requirements are met.</p></div>
+      <div class="stage"><strong>4. Save or restore</strong><p>If allowed, the change and history entry are saved. If refused, the card returns and explains what is missing.</p></div>
+    </div>
+  </section>
+</div>

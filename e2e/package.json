@@ -1,0 +1,11 @@
+{
+  "name": "arth-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node workflow.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

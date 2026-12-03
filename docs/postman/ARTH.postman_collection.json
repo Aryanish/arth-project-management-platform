@@ -1,0 +1,739 @@
+{
+  "info": {
+    "name": "ARTH Project Management Platform",
+    "description": "REST API for the ARTH Jira/Trello-style platform. Run 'Register' and 'Login' first: the login test script stores the JWT in the {{token}} collection variable, and the create requests store {{projectId}} / {{taskId}} automatically. Set {{baseUrl}} to http://localhost:8000/api (local backend) or http://localhost:3000/api (Docker Compose, via the frontend proxy).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": "alice@example.com"
+    },
+    {
+      "key": "userPassword",
+      "value": "Secret123"
+    },
+    {
+      "key": "memberEmail",
+      "value": "bob@example.com"
+    },
+    {
+      "key": "memberId",
+      "value": ""
+    },
+    {
+      "key": "projectId",
+      "value": ""
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Owner\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Registration successful\",\n  \"data\": {\n    \"id\": \"7a201a72-5087-4b6a-9514-b62117ce08a6\",\n    \"name\": \"Alice Owner\",\n    \"email\": \"alice@example.com\",\n    \"created_at\": \"2026-12-01T17:28:13.115829Z\",\n    \"updated_at\": \"2026-12-01T17:28:13.115829Z\"\n  }\n}"
+            },
+            {
+              "name": "409 Duplicate email",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"success\": false,\n  \"message\": \"An account with this email already exists\",\n  \"errors\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success) {",
+                  "  pm.collectionVariables.set('token', body.data.access_token);",
+                  "  pm.collectionVariables.set('refreshToken', body.data.refresh_token);",
+                  "}",
+                  "pm.test('login succeeded', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"access_token\": \"eyJhbGciOi...\",\n    \"token_type\": \"bearer\",\n    \"expires_in\": 900,\n    \"refresh_token\": \"jkEp2TJCi6-2pEImJHNBSu0qgLLbu58U...\",\n    \"refresh_expires_in\": 604800,\n    \"user\": {\n      \"id\": \"984e6305-20f8-4cba-8fe5-eed6f7d31412\",\n      \"name\": \"Alice Owner\",\n      \"email\": \"alice@example.com\"\n    }\n  }\n}"
+            },
+            {
+              "name": "401 Invalid credentials",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid email or password\",\n  \"errors\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh access token (rotates the refresh token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success) {",
+                  "  pm.collectionVariables.set('token', body.data.access_token);",
+                  "  pm.collectionVariables.set('refreshToken', body.data.refresh_token);",
+                  "}",
+                  "pm.test('refresh succeeded', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Token refreshed\",\n  \"data\": {\n    \"access_token\": \"eyJhbGciOi...\",\n    \"token_type\": \"bearer\",\n    \"expires_in\": 900,\n    \"refresh_token\": \"ukT4mz0yEqWf4X2eNk5IHhCK...\",\n    \"refresh_expires_in\": 604800,\n    \"user\": {\n      \"id\": \"984e6305-20f8-4cba-8fe5-eed6f7d31412\",\n      \"name\": \"Alice Owner\",\n      \"email\": \"alice@example.com\"\n    }\n  }\n}"
+            },
+            {
+              "name": "401 Invalid, expired, revoked or reused token",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"success\": false,\n  \"message\": \"Refresh token was already used; please log in again\",\n  \"errors\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout (revokes token)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success) { pm.collectionVariables.set('projectId', body.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/projects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Website Redesign\",\n  \"description\": \"Q1 marketing site refresh\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Project created\",\n  \"data\": {\n    \"id\": \"3f0c...\",\n    \"name\": \"Website Redesign\",\n    \"description\": \"Q1 marketing site refresh\",\n    \"owner\": { \"id\": \"7a20...\", \"name\": \"Alice Owner\", \"email\": \"alice@example.com\" },\n    \"member_count\": 1,\n    \"task_count\": 0,\n    \"created_at\": \"2026-12-01T17:30:00Z\",\n    \"updated_at\": \"2026-12-01T17:30:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List my projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "Get project (members, task summary, permissions)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/projects/{{projectId}}"
+          },
+          "response": [
+            {
+              "name": "403 Not a member",
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\n  \"success\": false,\n  \"message\": \"You can only view projects you are a member of\",\n  \"errors\": [{ \"condition\": \"is_project_member\", \"message\": \"You are not a member of this project\" }]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update project (owner only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/projects/{{projectId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Website Redesign v2\",\n  \"description\": \"Updated scope\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete project (owner only)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/projects/{{projectId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Members",
+      "item": [
+        {
+          "name": "Find users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/search?q=bob",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "bob"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add member by email (owner only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success) { pm.collectionVariables.set('memberId', body.data.user_id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/projects/{{projectId}}/members",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List members",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/projects/{{projectId}}/members"
+          }
+        },
+        {
+          "name": "Remove member (owner only)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/projects/{{projectId}}/members/{{memberId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Create task (members only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success) { pm.collectionVariables.set('taskId', body.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/projects/{{projectId}}/tasks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Design login page\",\n  \"description\": \"Wireframes and final UI\",\n  \"priority\": \"High\",\n  \"due_date\": \"2030-01-15T00:00:00Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List project tasks",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/tasks?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                "{{projectId}}",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search + filter + paginate (all visible tasks)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks?search=login&status=Todo&priority=High&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "login"
+                },
+                {
+                  "key": "status",
+                  "value": "Todo"
+                },
+                {
+                  "key": "priority",
+                  "value": "High"
+                },
+                {
+                  "key": "project_id",
+                  "value": "{{projectId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "assignee",
+                  "value": "me",
+                  "disabled": true
+                },
+                {
+                  "key": "sort_by",
+                  "value": "due_date",
+                  "disabled": true
+                },
+                {
+                  "key": "order",
+                  "value": "asc",
+                  "disabled": true
+                },
+                {
+                  "key": "due_from",
+                  "value": "2026-12-01",
+                  "disabled": true
+                },
+                {
+                  "key": "due_to",
+                  "value": "2026-12-31",
+                  "disabled": true
+                },
+                {
+                  "key": "has_due_date",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "due_from",
+                  "value": "2026-12-01",
+                  "disabled": true
+                },
+                {
+                  "key": "due_to",
+                  "value": "2026-12-31",
+                  "disabled": true
+                },
+                {
+                  "key": "has_due_date",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Paginated",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"items\": [],\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 0,\n    \"total_pages\": 0\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Calendar month (tasks due in a date range, with per-task permissions)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks?due_from=2026-12-01&due_to=2026-12-31&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "due_from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "due_to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Paginated (each item includes permissions)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"\\u2026\",\n        \"title\": \"Design login page\",\n        \"due_date\": \"2026-12-10T17:00:00Z\",\n        \"permissions\": {\n          \"can_update\": true,\n          \"can_delete\": false,\n          \"can_complete\": true\n        }\n      }\n    ],\n    \"page\": 1,\n    \"limit\": 100,\n    \"total\": 1,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Calendar month (tasks due in a date range, with per-task permissions)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tasks?due_from=2026-12-01&due_to=2026-12-31&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "due_from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "due_to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Paginated (each item includes permissions)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"\\u2026\",\n        \"title\": \"Design login page\",\n        \"due_date\": \"2026-12-10T17:00:00Z\",\n        \"permissions\": {\n          \"can_update\": true,\n          \"can_delete\": false,\n          \"can_complete\": true\n        }\n      }\n    ],\n    \"page\": 1,\n    \"limit\": 100,\n    \"total\": 1,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get task (with permissions)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "Patch task (assign to member)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignee_id\": \"{{memberId}}\",\n  \"status\": \"In Progress\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Mark task Completed (completion policy)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Completed\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "422 Completion policy not satisfied",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "body": "{\n  \"success\": false,\n  \"message\": \"This task cannot be marked as Completed yet\",\n  \"errors\": [\n    { \"condition\": \"task_has_assignee\", \"message\": \"A task must have an assignee before it can be completed\" },\n    { \"condition\": \"task_required_fields_complete\", \"message\": \"All required task information must be filled in before completion\", \"missing_fields\": [\"description\"] }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Replace task (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Design login page\",\n  \"description\": \"Wireframes and final UI\",\n  \"assignee_id\": \"{{memberId}}\",\n  \"priority\": \"Medium\",\n  \"status\": \"Todo\",\n  \"due_date\": \"2030-01-20T00:00:00Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete task (owner, Todo only)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/tasks/{{taskId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Dashboard stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/stats"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"total_projects\": 2,\n    \"active_projects\": 1,\n    \"total_tasks\": 2,\n    \"completed_tasks\": 1,\n    \"pending_tasks\": 1,\n    \"todo_tasks\": 1,\n    \"in_progress_tasks\": 0,\n    \"my_open_tasks\": 1,\n    \"recent_projects\": [],\n    \"recent_tasks\": []\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Activity & audit",
+      "item": [
+        {
+          "name": "Project activity timeline (members)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/projects/{{projectId}}/activity?page=1&limit=20",
+            "description": "Newest first. Any project member can read it."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"334a40a2-5a84-4c5b-8fa3-16ee00008718\",\n        \"event_type\": \"project.created\",\n        \"created_at\": \"2026-12-01T18:42:41.278395Z\",\n        \"actor\": {\n          \"id\": \"984e6305-20f8-4cba-8fe5-eed6f7d31412\",\n          \"name\": \"Alice Owner\",\n          \"email\": \"alice@example.com\"\n        },\n        \"target_type\": \"project\",\n        \"target_id\": \"fd07cd7c-38af-450d-8902-ab319319d5e5\",\n        \"message\": \"Alice Owner created the project “Website Redesign”\",\n        \"details\": {\n          \"project_name\": \"Website Redesign\"\n        }\n      }\n    ],\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Project audit log (owner only)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/projects/{{projectId}}/audit-log?page=1&limit=20",
+            "description": "Owner only (policy project:view_audit). Optional filters: event_type, outcome (success|denied|failure). Includes IP and request id."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"334a40a2-5a84-4c5b-8fa3-16ee00008718\",\n        \"event_type\": \"project.created\",\n        \"created_at\": \"2026-12-01T18:42:41.278395Z\",\n        \"actor\": {\n          \"id\": \"984e6305-20f8-4cba-8fe5-eed6f7d31412\",\n          \"name\": \"Alice Owner\",\n          \"email\": \"alice@example.com\"\n        },\n        \"target_type\": \"project\",\n        \"target_id\": \"fd07cd7c-38af-450d-8902-ab319319d5e5\",\n        \"message\": \"Alice Owner created the project “Website Redesign”\",\n        \"details\": {\n          \"project_name\": \"Website Redesign\"\n        },\n        \"category\": \"activity\",\n        \"outcome\": \"success\",\n        \"project_id\": \"fd07cd7c-38af-450d-8902-ab319319d5e5\",\n        \"request_id\": \"b9bfe1e473d2\",\n        \"ip_address\": \"192.168.65.1\"\n      }\n    ],\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "My security events",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit/me?page=1&limit=20",
+            "description": "Sign-ins, failed attempts, session renewals and denied actions for the current user."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"e375a28e-5dcf-41b7-93ea-922435a75fa2\",\n        \"event_type\": \"auth.token_refreshed\",\n        \"created_at\": \"2026-12-01T18:42:41.278395Z\",\n        \"actor\": {\n          \"id\": \"984e6305-20f8-4cba-8fe5-eed6f7d31412\",\n          \"name\": \"Alice Owner\",\n          \"email\": \"alice@example.com\"\n        },\n        \"target_type\": null,\n        \"target_id\": null,\n        \"message\": \"Alice Owner's session was renewed\",\n        \"details\": {},\n        \"category\": \"audit\",\n        \"outcome\": \"success\",\n        \"project_id\": null,\n        \"request_id\": \"b9bfe1e473d2\",\n        \"ip_address\": \"192.168.65.1\"\n      }\n    ],\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

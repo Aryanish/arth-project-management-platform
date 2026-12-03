@@ -1,0 +1,98 @@
+# PBAC policy configuration, loaded and validated once at startup.
+#
+# Each key under `policies` is an action (see app/authorization/actions.py) and must
+# appear exactly once; every action needs a policy. A policy has:
+#   resource      project | task: the resource snapshot the rule is evaluated against
+#   rule          a condition name, or {all: [rules...]} / {any: [rules...]} (nestable)
+#   description   shown when the action is allowed (logs, debugging)
+#   deny_message  returned to the client when the action is denied
+#   deny_kind     forbidden (403, default) | validation (422, the resource is incomplete)
+#
+# Conditions are the named predicates registered in app/authorization/conditions.py.
+# Unknown actions, unknown conditions, or task-only conditions used on project
+# policies stop the application from starting.
+
+version: 1
+
+policies:
+  # Mandatory policy 1: users can only view projects they are members of
+  project:view:
+    resource: project
+    rule: is_project_member
+    description: Project members can view the project
+    deny_message: You can only view projects you are a member of
+
+  # Mandatory policy 2: only the owner updates project details
+  project:update:
+    resource: project
+    rule: is_project_owner
+    description: The project owner can update the project
+    deny_message: Only the project owner can update this project
+
+  # Mandatory policy 3: only the owner deletes a project
+  project:delete:
+    resource: project
+    rule: is_project_owner
+    description: The project owner can delete the project
+    deny_message: Only the project owner can delete this project
+
+  # Design decision: membership is managed by the owner
+  project:manage_members:
+    resource: project
+    rule: is_project_owner
+    description: The project owner can manage project members
+    deny_message: Only the project owner can add or remove members
+
+  # Audit log (includes denied attempts by non-members): visible to the owner only
+  project:view_audit:
+    resource: project
+    rule: is_project_owner
+    description: The project owner can view the project's audit log
+    deny_message: Only the project owner can view this project's audit log
+
+  # Mandatory policy 4: only project members create tasks
+  task:create:
+    resource: project
+    rule: is_project_member
+    description: Project members can create tasks
+    deny_message: Only project members can create tasks in this project
+
+  # Task visibility follows project visibility
+  task:view:
+    resource: task
+    rule: is_project_member
+    description: Project members can view the project's tasks
+    deny_message: You can only view tasks in projects you are a member of
+
+  # Mandatory policy 5: the creator OR the assignee updates a task (while still a member)
+  task:update:
+    resource: task
+    rule:
+      all:
+        - is_project_member
+        - any:
+            - is_task_creator
+            - is_task_assignee
+    description: The task creator or assignee can update the task
+    deny_message: Only the task creator or the assignee can update this task
+
+  # Mandatory policy 6: delete only while Todo AND only by the project owner
+  task:delete:
+    resource: task
+    rule:
+      all:
+        - task_status_is_todo
+        - is_project_owner
+    description: The project owner can delete tasks that are still Todo
+    deny_message: Only the project owner can delete a task, and only while it is 'Todo'
+
+  # Mandatory policy 7: complete only with an assignee AND all required information
+  task:complete:
+    resource: task
+    rule:
+      all:
+        - task_has_assignee
+        - task_required_fields_complete
+    description: A fully specified, assigned task can be completed
+    deny_message: This task cannot be marked as Completed yet
+    deny_kind: validation
